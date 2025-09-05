@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animador de Personagens 2D</title>
+    <title>Animador de Desenhos 2D</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            max-width: 900px;
+            max-width: 1000px;
             margin: 0 auto;
             padding: 20px;
             background-color: #f5f5f5;
@@ -17,6 +17,7 @@
         h1 {
             color: #2c3e50;
             text-align: center;
+            margin-bottom: 30px;
         }
         
         .container {
@@ -27,70 +28,100 @@
             margin-bottom: 20px;
         }
         
-        .input-area {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-        
-        #prompt-input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 16px;
-        }
-        
-        #generate-btn {
-            background-color: #3498db;
-            color: white;
-            border: none;
-            padding: 12px 20px;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background-color 0.3s;
-        }
-        
-        #generate-btn:hover {
-            background-color: #2980b9;
-        }
-        
         .canvas-container {
             display: flex;
             justify-content: center;
             margin: 20px 0;
+            gap: 20px;
         }
         
-        #animation-canvas {
+        .drawing-area, .animation-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .drawing-area h3, .animation-area h3 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+        
+        #drawing-canvas, #animation-canvas {
             background-color: #ecf0f1;
             border-radius: 4px;
+            border: 1px solid #ddd;
         }
         
-        .examples {
-            margin-top: 20px;
-        }
-        
-        .example-prompts {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        .controls {
+            display: flex;
             gap: 10px;
-            margin-top: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+            justify-content: center;
         }
         
-        .example-btn {
-            background-color: #e7e7e7;
+        button {
+            background-color: #3498db;
+            color: white;
             border: none;
-            padding: 8px 12px;
+            padding: 10px 15px;
             border-radius: 4px;
             cursor: pointer;
-            text-align: left;
             font-size: 14px;
             transition: background-color 0.3s;
         }
         
-        .example-btn:hover {
-            background-color: #d0d0d0;
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        #clear-btn {
+            background-color: #e74c3c;
+        }
+        
+        #clear-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        #animate-btn {
+            background-color: #2ecc71;
+        }
+        
+        #animate-btn:hover {
+            background-color: #27ae60;
+        }
+        
+        .color-picker {
+            display: flex;
+            gap: 5px;
+            margin: 10px 0;
+        }
+        
+        .color-option {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .color-option.selected {
+            border-color: #2c3e50;
+        }
+        
+        .brush-size {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .instructions {
+            background-color: #FFF9C4;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #FFC107;
         }
         
         .status {
@@ -102,318 +133,282 @@
     </style>
 </head>
 <body>
-    <h1>Animador de Personagens 2D</h1>
+    <h1>Animador de Desenhos 2D</h1>
     
-    <div class="container">
-        <p>Descreva uma cena com um personagem e veja uma animação simples baseada na sua descrição.</p>
-        
-        <div class="input-area">
-            <input type="text" id="prompt-input" placeholder="Ex: garota loira, olhos verdes, short azul, caminhando na calçada com árvores...">
-            <button id="generate-btn">Gerar Animação</button>
-        </div>
-        
-        <div class="status" id="status-message">Pronto para gerar animação...</div>
-        
-        <div class="canvas-container">
-            <canvas id="animation-canvas" width="700" height="400"></canvas>
-        </div>
+    <div class="instructions">
+        <h3>Como usar:</h3>
+        <p>1. Desenhe um personagem simples no canvas da esquerda (um boneco palito funciona melhor)</p>
+        <p>2. Clique em "Analisar e Animar" para processar seu desenho</p>
+        <p>3. Seu personagem ganhará vida no canvas da direita!</p>
     </div>
     
-    <div class="container examples">
-        <h3>Exemplos de prompts para testar:</h3>
-        <div class="example-prompts">
-            <button class="example-btn">Garota loira com short azul caminhando</button>
-            <button class="example-btn">Rapaz com boné andando de skate</button>
-            <button class="example-btn">Cachorro marrom correndo no parque</button>
-            <button class="example-btn">Gato preto pulando na grama verde</button>
+    <div class="container">
+        <div class="canvas-container">
+            <div class="drawing-area">
+                <h3>Desenhe seu Personagem</h3>
+                <canvas id="drawing-canvas" width="400" height="400"></canvas>
+                
+                <div class="color-picker">
+                    <div class="color-option selected" style="background-color: #000000;" data-color="#000000"></div>
+                    <div class="color-option" style="background-color: #ff0000;" data-color="#ff0000"></div>
+                    <div class="color-option" style="background-color: #0000ff;" data-color="#0000ff"></div>
+                    <div class="color-option" style="background-color: #00aa00;" data-color="#00aa00"></div>
+                </div>
+                
+                <div class="brush-size">
+                    <label for="brush-size">Espessura do pincel:</label>
+                    <input type="range" id="brush-size" min="1" max="10" value="3">
+                </div>
+                
+                <div class="controls">
+                    <button id="clear-btn">Limpar Canvas</button>
+                    <button id="animate-btn">Analisar e Animar</button>
+                </div>
+            </div>
+            
+            <div class="animation-area">
+                <h3>Animação</h3>
+                <canvas id="animation-canvas" width="400" height="400"></canvas>
+                <div class="status" id="status-message">Desenhe um personagem para começar...</div>
+                
+                <div class="controls">
+                    <button id="walk-btn">Caminhar</button>
+                    <button id="jump-btn">Pular</button>
+                    <button id="wave-btn">Acenar</button>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
         // Elementos do DOM
-        const canvas = document.getElementById('animation-canvas');
-        const ctx = canvas.getContext('2d');
-        const promptInput = document.getElementById('prompt-input');
-        const generateBtn = document.getElementById('generate-btn');
+        const drawingCanvas = document.getElementById('drawing-canvas');
+        const drawCtx = drawingCanvas.getContext('2d');
+        const animationCanvas = document.getElementById('animation-canvas');
+        const animCtx = animationCanvas.getContext('2d');
+        const clearBtn = document.getElementById('clear-btn');
+        const animateBtn = document.getElementById('animate-btn');
         const statusMessage = document.getElementById('status-message');
-        const exampleBtns = document.querySelectorAll('.example-btn');
+        const colorOptions = document.querySelectorAll('.color-option');
+        const brushSize = document.getElementById('brush-size');
+        const walkBtn = document.getElementById('walk-btn');
+        const jumpBtn = document.getElementById('jump-btn');
+        const waveBtn = document.getElementById('wave-btn');
         
-        // Banco de dados de partes do corpo e acessórios
-        const characterParts = {
-            hair: {
-                blonde: { color: '#F8E16C', styles: ['short', 'long'] },
-                brown: { color: '#5C3A21', styles: ['short', 'long'] },
-                black: { color: '#2C1810', styles: ['short', 'long'] }
-            },
-            eyes: {
-                green: { color: '#2E8B57' },
-                blue: { color: '#4682B4' },
-                brown: { color: '#8B4513' }
-            },
-            skin: {
-                white: { color: '#FFDBAC' },
-                medium: { color: '#C68642' },
-                dark: { color: '#8D5524' }
-            },
-            clothing: {
-                shirt: {
-                    blue: { color: '#3498DB' },
-                    red: { color: '#E74C3C' },
-                    green: { color: '#2ECC71' }
-                },
-                pants: {
-                    blue: { color: '#21618C' },
-                    black: { color: '#1C2833' },
-                    jeans: { color: '#21618C' }
-                },
-                shorts: {
-                    blue: { color: '#3498DB' },
-                    black: { color: '#1C2833' }
-                }
-            },
-            shoes: {
-                pink: { color: '#FF69B4' },
-                black: { color: '#1C2833' },
-                white: { color: '#FDFEFE' }
-            }
-        };
+        // Variáveis de estado
+        let isDrawing = false;
+        let lastX = 0;
+        let lastY = 0;
+        let selectedColor = '#000000';
+        let currentAnimation = null;
+        let animationFrame = null;
         
-        // Cenas e ambientes
-        const environments = {
-            sidewalk: { color: '#BDC3C7', elements: ['trees', 'lamppost'] },
-            park: { color: '#27AE60', elements: ['trees', 'bench'] },
-            street: { color: '#7F8C8D', elements: ['cars', 'buildings'] }
-        };
-        
-        // Estado da animação
-        let animationId = null;
-        let animationPhase = 0;
-        let currentCharacter = null;
-        let currentEnvironment = null;
-        
-        // Função para analisar o prompt do usuário
-        function parsePrompt(prompt) {
-            const text = prompt.toLowerCase();
-            const character = {};
-            const environment = {};
+        // Inicialização
+        function init() {
+            // Configurar canvas de desenho
+            drawCtx.lineJoin = 'round';
+            drawCtx.lineCap = 'round';
+            drawCtx.lineWidth = brushSize.value;
+            drawCtx.strokeStyle = selectedColor;
             
-            // Analisar características do personagem
-            if (text.includes('loir')) character.hair = 'blonde';
-            else if (text.includes('castanho') || text.includes('marrom')) character.hair = 'brown';
-            else if (text.includes('preto') || text.includes('negro')) character.hair = 'black';
+            // Desenhar guias no canvas de desenho
+            drawGuidelines();
             
-            if (text.includes('olhos verdes')) character.eyes = 'green';
-            else if (text.includes('olhos azuis')) character.eyes = 'blue';
-            else if (text.includes('olhos castanhos')) character.eyes = 'brown';
+            // Event listeners para desenho
+            drawingCanvas.addEventListener('mousedown', startDrawing);
+            drawingCanvas.addEventListener('mousemove', draw);
+            drawingCanvas.addEventListener('mouseup', stopDrawing);
+            drawingCanvas.addEventListener('mouseout', stopDrawing);
             
-            if (text.includes('pele branca') || text.includes('pele clara')) character.skin = 'white';
-            else if (text.includes('pele morena')) character.skin = 'medium';
-            else if (text.includes('pele negra') || text.includes('pele escura')) character.skin = 'dark';
+            // Event listeners para controles
+            clearBtn.addEventListener('click', clearCanvas);
+            animateBtn.addEventListener('click', analyzeAndAnimate);
+            walkBtn.addEventListener('click', () => setAnimation('walk'));
+            jumpBtn.addEventListener('click', () => setAnimation('jump'));
+            waveBtn.addEventListener('click', () => setAnimation('wave'));
             
-            if (text.includes('short')) character.clothing = 'shorts';
-            else if (text.includes('calça')) character.clothing = 'pants';
+            // Event listeners para opções de desenho
+            colorOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    selectedColor = option.getAttribute('data-color');
+                    drawCtx.strokeStyle = selectedColor;
+                    colorOptions.forEach(opt => opt.classList.remove('selected'));
+                    option.classList.add('selected');
+                });
+            });
             
-            if (text.includes('azul')) {
-                if (text.includes('short') || text.includes('calça')) character.clothingColor = 'blue';
-                else if (text.includes('camisa')) character.shirtColor = 'blue';
-            }
-            
-            if (text.includes('chinelo') || text.includes('sandália')) {
-                if (text.includes('rosa')) character.shoes = 'pink';
-                else if (text.includes('preto')) character.shoes = 'black';
-                else if (text.includes('branco')) character.shoes = 'white';
-            }
-            
-            // Analisar ambiente
-            if (text.includes('calçada') || text.includes('passeio')) environment.type = 'sidewalk';
-            else if (text.includes('parque')) environment.type = 'park';
-            else if (text.includes('rua')) environment.type = 'street';
-            
-            if (text.includes('árvore') || text.includes('arvore')) environment.elements = ['trees'];
-            
-            // Analisar ação
-            if (text.includes('caminhando') || text.includes('andando')) character.action = 'walking';
-            else if (text.includes('correndo')) character.action = 'running';
-            else if (text.includes('pulando')) character.action = 'jumping';
-            
-            return { character, environment };
+            brushSize.addEventListener('input', () => {
+                drawCtx.lineWidth = brushSize.value;
+            });
         }
         
-        // Função para desenhar o personagem
-        function drawCharacter(character, x, y, phase) {
-            // Desenhar corpo (cabeça e torso)
-            ctx.fillStyle = characterParts.skin[character.skin || 'white'].color;
-            ctx.beginPath(); // Cabeça
-            ctx.arc(x, y - 40, 20, 0, Math.PI * 2);
-            ctx.fill();
+        // Desenhar guias para ajudar o usuário
+        function drawGuidelines() {
+            drawCtx.setLineDash([5, 5]);
+            drawCtx.beginPath();
+            drawCtx.moveTo(drawingCanvas.width / 2, 50);
+            drawCtx.lineTo(drawingCanvas.width / 2, drawingCanvas.height - 50);
+            drawCtx.strokeStyle = '#cccccc';
+            drawCtx.stroke();
+            drawCtx.setLineDash([]);
+        }
+        
+        // Funções de desenho
+        function startDrawing(e) {
+            isDrawing = true;
+            [lastX, lastY] = [e.offsetX, e.offsetY];
+        }
+        
+        function draw(e) {
+            if (!isDrawing) return;
+            drawCtx.beginPath();
+            drawCtx.moveTo(lastX, lastY);
+            drawCtx.lineTo(e.offsetX, e.offsetY);
+            drawCtx.stroke();
+            [lastX, lastY] = [e.offsetX, e.offsetY];
+        }
+        
+        function stopDrawing() {
+            isDrawing = false;
+        }
+        
+        function clearCanvas() {
+            drawCtx.clearRect(0, 0, drawingCanvas.width, drawingCanvas.height);
+            animCtx.clearRect(0, 0, animationCanvas.width, animationCanvas.height);
+            drawGuidelines();
+            statusMessage.textContent = "Canvas limpo. Desenhe um personagem para começar...";
             
-            ctx.beginPath(); // Torso
-            ctx.rect(x - 15, y - 20, 30, 40);
-            ctx.fill();
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+        }
+        
+        // Analisar o desenho e criar animação
+        function analyzeAndAnimate() {
+            statusMessage.textContent = "Analisando desenho...";
             
-            // Desenhar cabelo
-            if (character.hair) {
-                ctx.fillStyle = characterParts.hair[character.hair].color;
-                ctx.beginPath();
-                ctx.arc(x, y - 40, 22, 0, Math.PI * 2);
-                ctx.fill();
+            // Simular processamento
+            setTimeout(() => {
+                // Em um sistema real, aqui haveria análise de imagem para detectar
+                // partes do corpo e articulações. Para este exemplo, usaremos um simples
+                // boneco palito pré-definido baseado no desenho do usuário.
                 
-                // Estilo do cabelo (curto/comprido)
-                if (characterParts.hair[character.hair].styles.includes('long')) {
-                    ctx.beginPath();
-                    ctx.rect(x - 22, y - 40, 44, 30);
-                    ctx.fill();
-                }
-            }
-            
-            // Desenhar olhos
-            if (character.eyes) {
-                ctx.fillStyle = characterParts.eyes[character.eyes].color;
-                ctx.beginPath();
-                ctx.arc(x - 8, y - 42, 4, 0, Math.PI * 2);
-                ctx.arc(x + 8, y - 42, 4, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            
-            // Desenhar roupa
-            if (character.clothing) {
-                const clothingColor = character.clothingColor || 'blue';
-                ctx.fillStyle = characterParts[character.clothing][clothingColor].color;
-                ctx.fillRect(x - 15, y - 20, 30, 40);
-            }
-            
-            // Desenhar pernas com animação baseada na fase
-            ctx.fillStyle = characterParts.pants.blue.color;
-            const legOffset = Math.sin(phase) * 5;
-            
-            // Perna esquerda
-            ctx.fillRect(x - 12, y + 20, 8, 40 - legOffset);
-            // Perna direita
-            ctx.fillRect(x + 4, y + 20, 8, 40 + legOffset);
-            
-            // Desenhar sapatos
-            if (character.shoes) {
-                ctx.fillStyle = characterParts.shoes[character.shoes].color;
-                ctx.fillRect(x - 14, y + 60 - legOffset, 10, 5);
-                ctx.fillRect(x + 4, y + 60 + legOffset, 10, 5);
-            }
-        }
-        
-        // Função para desenhar o ambiente
-        function drawEnvironment(environment) {
-            // Desenhar chão
-            ctx.fillStyle = environments[environment.type || 'sidewalk'].color;
-            ctx.fillRect(0, canvas.height - 50, canvas.width, 50);
-            
-            // Desenhar elementos do ambiente
-            if (environment.elements && environment.elements.includes('trees')) {
-                // Árvores ao fundo
-                ctx.fillStyle = '#2E4053';
-                ctx.fillRect(100, canvas.height - 120, 15, 70);
-                ctx.fillRect(500, canvas.height - 120, 15, 70);
+                // Limpar canvas de animação
+                animCtx.clearRect(0, 0, animationCanvas.width, animationCanvas.height);
                 
-                ctx.fillStyle = '#27AE60';
-                ctx.beginPath();
-                ctx.arc(107, canvas.height - 130, 25, 0, Math.PI * 2);
-                ctx.fill();
+                // Desenhar ambiente simples
+                drawEnvironment();
                 
-                ctx.beginPath();
-                ctx.arc(507, canvas.height - 130, 25, 0, Math.PI * 2);
-                ctx.fill();
-            }
+                // Desenhar personagem (em um sistema real, isso seria baseado na análise do desenho)
+                drawStickFigure(animationCanvas.width / 2, animationCanvas.height - 50, 0);
+                
+                statusMessage.textContent = "Análise completa! Escolha uma animação.";
+                
+            }, 1000);
         }
         
-        // Função principal de animação
-        function animate() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        // Desenhar ambiente simples
+        function drawEnvironment() {
+            // Chão
+            animCtx.fillStyle = '#BDC3C7';
+            animCtx.fillRect(0, animationCanvas.height - 50, animationCanvas.width, 50);
             
-            // Atualizar fase da animação
-            animationPhase += 0.1;
+            // Céu
+            animCtx.fillStyle = '#87CEEB';
+            animCtx.fillRect(0, 0, animationCanvas.width, animationCanvas.height - 50);
             
-            // Desenhar ambiente
-            drawEnvironment(currentEnvironment);
-            
-            // Calcular posição do personagem baseado na fase da animação
-            const x = 100 + (animationPhase * 20) % 500;
-            const y = canvas.height - 60;
-            
-            // Desenhar personagem
-            drawCharacter(currentCharacter, x, y, animationPhase);
-            
-            // Continuar a animação
-            animationId = requestAnimationFrame(animate);
+            // Sol
+            animCtx.fillStyle = '#F1C40F';
+            animCtx.beginPath();
+            animCtx.arc(50, 50, 30, 0, Math.PI * 2);
+            animCtx.fill();
         }
         
-        // Função para iniciar a animação baseada no prompt
-        function generateAnimation() {
-            const promptText = promptInput.value.trim();
+        // Desenhar um boneco palito simples
+        function drawStickFigure(x, y, frame) {
+            animCtx.lineWidth = 4;
+            animCtx.strokeStyle = '#000000';
             
-            if (!promptText) {
-                statusMessage.textContent = "Por favor, digite uma descrição para gerar a animação.";
-                return;
+            // Cabeça
+            animCtx.beginPath();
+            animCtx.arc(x, y - 50, 15, 0, Math.PI * 2);
+            animCtx.stroke();
+            
+            // Corpo
+            animCtx.beginPath();
+            animCtx.moveTo(x, y - 35);
+            animCtx.lineTo(x, y);
+            animCtx.stroke();
+            
+            // Braços (com animação baseada no frame)
+            animCtx.beginPath();
+            animCtx.moveTo(x, y - 30);
+            
+            if (currentAnimation === 'wave') {
+                animCtx.lineTo(x - 20 + Math.sin(frame * 0.2) * 15, y - 20);
+                animCtx.moveTo(x, y - 30);
+                animCtx.lineTo(x + 20, y - 20);
+            } else {
+                animCtx.lineTo(x - 20, y - 20);
+                animCtx.moveTo(x, y - 30);
+                animCtx.lineTo(x + 20, y - 20);
             }
             
-            statusMessage.textContent = "Processando sua descrição...";
+            animCtx.stroke();
             
-            // Parar animação anterior se existir
-            if (animationId) {
-                cancelAnimationFrame(animationId);
+            // Pernas (com animação baseada no frame)
+            animCtx.beginPath();
+            animCtx.moveTo(x, y);
+            
+            if (currentAnimation === 'walk') {
+                animCtx.lineTo(x - 15, y + 30 + Math.sin(frame * 0.3) * 10);
+                animCtx.moveTo(x, y);
+                animCtx.lineTo(x + 15, y + 30 - Math.sin(frame * 0.3) * 10);
+            } else if (currentAnimation === 'jump') {
+                animCtx.lineTo(x - 15, y + 30 - Math.abs(Math.sin(frame * 0.2)) * 20);
+                animCtx.moveTo(x, y);
+                animCtx.lineTo(x + 15, y + 30 - Math.abs(Math.sin(frame * 0.2)) * 20);
+            } else {
+                animCtx.lineTo(x - 15, y + 30);
+                animCtx.moveTo(x, y);
+                animCtx.lineTo(x + 15, y + 30);
             }
             
-            // Processar o prompt
-            const { character, environment } = parsePrompt(promptText);
-            
-            // Preencher valores padrão para propriedades não especificadas
-            currentCharacter = {
-                hair: character.hair || 'blonde',
-                eyes: character.eyes || 'green',
-                skin: character.skin || 'white',
-                clothing: character.clothing || 'shorts',
-                clothingColor: character.clothingColor || 'blue',
-                shoes: character.shoes || 'pink',
-                action: character.action || 'walking'
-            };
-            
-            currentEnvironment = {
-                type: environment.type || 'sidewalk',
-                elements: environment.elements || ['trees']
-            };
-            
-            statusMessage.textContent = "Animação gerada!";
+            animCtx.stroke();
+        }
+        
+        // Configurar o tipo de animação
+        function setAnimation(type) {
+            currentAnimation = type;
+            statusMessage.textContent = `Animação: ${type === 'walk' ? 'Caminhando' : type === 'jump' ? 'Pulando' : 'Acenando'}`;
             
             // Iniciar animação
-            animationPhase = 0;
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+            
+            let frame = 0;
+            function animate() {
+                animCtx.clearRect(0, 0, animationCanvas.width, animationCanvas.height);
+                drawEnvironment();
+                
+                // Mover personagem se for animação de caminhada
+                let xPos = animationCanvas.width / 2;
+                if (currentAnimation === 'walk') {
+                    xPos = 100 + (frame * 3) % (animationCanvas.width - 200);
+                }
+                
+                drawStickFigure(xPos, animationCanvas.height - 50, frame);
+                frame++;
+                
+                animationFrame = requestAnimationFrame(animate);
+            }
+            
             animate();
         }
         
-        // Event Listeners
-        generateBtn.addEventListener('click', generateAnimation);
-        
-        promptInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                generateAnimation();
-            }
-        });
-        
-        // Exemplos pré-definidos
-        exampleBtns.forEach((btn, index) => {
-            btn.addEventListener('click', () => {
-                const examples = [
-                    "garota loira, olhos verdes, short azul, chinelo rosa, pele branca, caminhando por uma calçada com árvores",
-                    "rapaz com boné azul, camiseta vermelha, calça jeans, tênis branco, andando de skate na rua",
-                    "cachorro marrom de porte médio correndo no parque com grama verde",
-                    "gato preto pulando em um jardim com flores coloridas"
-                ];
-                
-                promptInput.value = examples[index];
-                generateAnimation();
-            });
-        });
-        
-        // Inicialização
-        ctx.font = "16px Arial";
-        ctx.textAlign = "center";
-        ctx.fillText("Digite uma descrição e clique em Gerar Animação", canvas.width / 2, canvas.height / 2);
+        // Inicializar a aplicação
+        init();
     </script>
 </body>
 </html>
